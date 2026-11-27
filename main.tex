@@ -1,0 +1,73 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+%\usepackage[latin1]{inputenc}
+
+     
+\sloppy
+
+\title{Instructions for Authors of SBC Conferences\\ Papers and Abstracts}
+
+\author{Luciana P. Nedel\inst{1}, Rafael H. Bordini\inst{2}, Flávio Rech
+  Wagner\inst{1}, Jomi F. Hübner\inst{3} }
+
+
+\address{Instituto de Informática -- Universidade Federal do Rio Grande do Sul
+  (UFRGS)\\
+  Caixa Postal 15.064 -- 91.501-970 -- Porto Alegre -- RS -- Brazil
+\nextinstitute
+  Department of Computer Science -- University of Durham\\
+  Durham, U.K.
+\nextinstitute
+  Departamento de Sistemas e Computação\\
+  Universidade Regional de Blumenal (FURB) -- Blumenau, SC -- Brazil
+  \email{\{nedel,flavio\}@inf.ufrgs.br, R.Bordini@durham.ac.uk,
+  jomi@inf.furb.br}
+}
+
+\begin{document} 
+
+\maketitle
+
+\begin{abstract}
+  Lorem ipsum
+\end{abstract}
+     
+\begin{resumo} 
+  Este estudo compara oito pipelines de treinamento de modelos baseados na arquitetura de Transformer com variações em número de classes, uso de adaptadores LoRA, descongelamento progressivo de camadas e modelo base. O framework de fluência adotado usa seis níveis de compreensão, cada um deles compreendendo progressivamente uma nova competência  que, ao ser dominada, aproxima o aluno da fluência de leitura almejada. As gravações de áudio de estudantes do primeiro ao terceiro ano do ensino fundamental usadas neste estudo foram cedidas pela empresa Herby. O objetivo da pesquisa é determinar não somente o melhor modelo de predição de nível de fluência de leitura, mas também a melhor estratégia de treinamento, considerando diversas variações nas configurações, incluindo o uso de adaptadores LoRA, descongelamento progressivo, modelo base e número de classes. (Resultados). (Lições). (Contribuições).
+\end{resumo}
+
+\section{Introdução}
+Fluência Oral de Leitura (ORF, do inglês \textit{Oral Reading Fluency}) é um dos indicadores mais robustos de desenvolvimento de alfabetização durante os estágios da infância e da educação formal \cite{fuchs2001oral}. A fluência de leitura, frequentemente conceitualizada como a habilidade de ler com acurácia, velocidade adequada e expressividade, também conhecida como prosódia, está associada à compreensão de leitura \cite{fuchs2001oral, Hudson2005}. Por essa razão, é crucial acompanhar o desenvolvimento dessa competência ao longo dos estágios iniciais da educação formal dos estudantes.
+
+Todavia, a qualidade com que esse acompanhamento é feito é condicionada à quantidade de alunos que precisam ser avaliados em uma escola pelo corpo de professores. Quanto mais frequentes e criteriosas são as avaliações, mais onerosa essa tarefa se torna e, por consequência, mais propensa a erros humanos, o que pode, potencialmente, retardar a aplicação de intervenções. Tal atraso é particularmente preocupante, uma vez que a aplicação tardia de intervenções pode comprometer sua eficácia e, consequentemente, o desenvolvimento das habilidades de leitura dos estudantes \cite{al2014wait}. Diante disso, a avaliação automática de fluência de leitura emergiu como uma importante área de pesquisa no campo de \textit{Learning Analytics}, devido a necessidade de análises escaláveis, justas e custo-benefício para dar suporte à aquisição da competência de leitura ao longo de inúmeros arquétipos de sala de aula \cite{klebanov2020detecting,daSilva2025,vanderVelde2025}.
+
+Modelos baseados na arquitetura Transformer tem se mostrado muito eficazes em tarefas de \textit{Audio Understanding}. \cite{NEURIPS2020_92d1e1eb} introduziram o Wav2Vec 2.0 que combina um extrator de características convolucional com um codificador contextual \textit{Transformer} capaz de aprender representações de fala diretamente de áudios por meio de aprendizado auto-supervisionado. \cite{pmlr-v202-radford23a} por sua vez, desenvolveram o Whisper, um modelo \textit{Transformer} codificador-decodificador treinado em 680.000 horas de dados de áudio multitarefa e multilíngue, demonstrando que o treinamento em larga-escala possibilita uma surpreendente generalização ao longo de múltiplos \textit{benchmarks}.
+
+Para além disso, esses modelos têm se apresentado como alternativas promissoras para a automatização da avaliação da fluência oral de leitura. \cite{vaidya2024deep}, por exemplo, demonstraram que representações extraídas do modelo Wav2Vec 2.0 possibilitam estimar a fluência de leitura com maior precisão do que abordagens tradicionais fundamentadas na extração manual de atributos. Similarmente, \cite{henkel2025supporting} obtiveram um coeficiente de correlação de 0,98 entre avaliações humanas e estimativas automatizadas da quantidade de palavras corretamente lidas por minuto, utilizando transcrições produzidas pelo modelo Whisper.
+
+Embora esses resultados evidenciem o potencial das arquiteturas \textit{Transformer} para avaliação automática de fluência em leitura, ainda persistem limitações importantes quanto a sua aplicação nesse contexto. Primeiro, esses modelos são treinados predominantemente em vozes de adultos, o que compromete seu desempenho em tarefas que envolvem fala infantil, cujas particularidades incluem frequências fundamentais mais elevadas, articulação fonética ainda em desenvolvimento e disfluências frequentes de leitura \cite{Attia2024,daSilva2025}. Segundo, decodificadores de linguagem como os usados no Whisper podem auto-corrigir erros de leitura. \cite{romana2024fluencybank} aponta que o modelo é capaz de remover a maioria das disfluências presentes na fala durante o processo de transcrição. Por fim, existe uma escassez de dados para ORF em português, o que compromete a aplicação desse tipo de solução no contexto brasileiro.
+
+
+
+\section{Materiais e Métodos}
+
+\section{Trabalhos Relacionados}
+Lorem ipsum
+\section{Materiais e Métodos}
+Lorem ipsum
+\section{Resultados}
+Lorem ipsum
+\section{Discussão}
+Lorem ipsum
+\section{Conclusão}
+Lorem ipsum
+
+
+\bibliographystyle{sbc}
+\bibliography{sbc-template}
+
+\end{document}
