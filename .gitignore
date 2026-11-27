@@ -1,0 +1,28 @@
+# Texpile / latexmk build output
+output/
+
+# LaTeX auxiliary files (in case a build runs outside output/)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.lof
+*.lot
+*.xdv
+/main.pdf
+
+# Texpile manages its own folder via .texpile/.gitignore
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# macOS
+.DS_Store
