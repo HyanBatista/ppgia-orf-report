@@ -8,12 +8,14 @@
 \setsansfont{TeX Gyre Heros}
 \setmonofont{TeX Gyre Cursor}
 \usepackage[brazilian]{babel}
+\usepackage{microtype}
+\usepackage{booktabs}
 %\usepackage[latin1]{inputenc}
 
      
 \sloppy
 
-\title{Um Modelo Baseado em Transformer para Classificação Automática da Fluência de Leitura Oral de Crianças Brasileiras}
+\title{Speech Encoders para Avaliação Ordinal do Nível de Fluência de Leitura Oral de Crianças em Português Brasileiro}
 
 \author{Hyan H. N. Batista}
 
@@ -30,33 +32,79 @@
 \end{abstract}
      
 \begin{resumo} 
-  Este estudo compara oito pipelines de treinamento de modelos baseados na arquitetura de Transformer com variações em número de classes, uso de adaptadores LoRA, descongelamento progressivo de camadas e modelo base. O framework de fluência adotado usa seis níveis de compreensão, cada um deles compreendendo progressivamente uma nova competência  que, ao ser dominada, aproxima o aluno da fluência de leitura almejada. As gravações de áudio de estudantes do primeiro ao terceiro ano do ensino fundamental usadas neste estudo foram cedidas pela empresa Herby. O objetivo da pesquisa é determinar não somente o melhor modelo de predição de nível de fluência de leitura, mas também a melhor estratégia de treinamento, considerando diversas variações nas configurações, incluindo o uso de adaptadores LoRA, descongelamento progressivo, modelo base e número de classes. (Resultados). (Lições). (Contribuições).
+  Avaliar o nível de leitura de crianças tornou-se uma tarefa crucial em Learning Analytics devida a sua importância para o acompanhamento de alunos nos estágios iniciais de sua educação formal. Entretanto, métodos tradicionais de ORF usam transcrições e não são adaptados para o contexto brasileiro. Este trabalho, portanto, investiga o ajuste fine com LoRA e descongelamento progressivo de \textit{Speech Encoders} pré-treinados na avaliação do nível de leitura de crianças em escala ordinal. Para tanto, foram coletadas gravações de áudio de estudantes do primeiro ao terceiro ano do ensino fundamental, as quais foram posteriormente anotadas em seis níveis por especialistas. (Resultados). (Lições). (Contribuições).
 \end{resumo}
 
 \section{Introdução}
-Fluência Oral de Leitura (ORF, do inglês \textit{Oral Reading Fluency}) é um dos indicadores mais robustos de desenvolvimento de alfabetização durante os estágios da infância e da educação formal \cite{fuchs2001oral}. A fluência de leitura, frequentemente conceitualizada como a habilidade de ler com acurácia, velocidade adequada e expressividade, também conhecida como prosódia, está associada à compreensão de leitura \cite{fuchs2001oral, Hudson2005}. Por essa razão, é crucial acompanhar o desenvolvimento dessa competência ao longo dos estágios iniciais da educação formal dos estudantes.
+Fluência Oral de Leitura (ORF, do inglês \textit{Oral Reading Fluency}) é um dos indicadores mais robustos de desenvolvimento de alfabetização durante os estágios da infância e da educação formal \cite{fuchs2001oral}. Frequentemente, ela é conceitualizada como a habilidade de ler com precisão, velocidade adequada e expressividade, também chamada de prosódia \cite{Hudson2005}. Adicionado a isso, está o fato de que o nível de ORF de uma criança está fortemente correlacionada com o seu nível de compreensão \cite{fuchs2001oral}. Tal correlação torna crucial para escolas acompanhar o desenvolvimento dessa competência ao longo dos estágios iniciais da educação formal dos estudantes.
 
-Todavia, a qualidade com que esse acompanhamento é feito é condicionada à quantidade de alunos que precisam ser avaliados em uma escola pelo corpo de professores. Quanto mais frequentes e criteriosas são as avaliações, mais onerosa essa tarefa se torna e, por consequência, mais propensa a erros humanos, o que pode, potencialmente, retardar a aplicação de intervenções. Tal atraso é particularmente preocupante, uma vez que a aplicação tardia de intervenções pode comprometer sua eficácia e, consequentemente, o desenvolvimento das habilidades de leitura dos estudantes \cite{al2014wait}. Diante disso, a avaliação automática de fluência de leitura emergiu como uma importante área de pesquisa no campo de \textit{Learning Analytics}, devido a necessidade de análises escaláveis, justas e custo-benefício para dar suporte à aquisição da competência de leitura ao longo de inúmeros arquétipos de sala de aula \cite{klebanov2020detecting,daSilva2025,vanderVelde2025}.
+Todavia, a qualidade com que esse acompanhamento é feito é condicionada à quantidade de alunos que precisam ser avaliados em uma escola pelo corpo de professores. Quanto mais frequentes e criteriosas são as avaliações, mais onerosa essa tarefa se torna e, por consequência, mais propensa a erros humanos, o que pode, potencialmente, retardar a aplicação de intervenções. Tal atraso é particularmente preocupante, uma vez que a aplicação tardia de intervenções pode comprometer sua eficácia e, consequentemente, o desenvolvimento das habilidades de leitura dos estudantes \cite{al2014wait}. Diante disso, a avaliação automática de fluência de leitura emergiu como uma importante área de pesquisa no campo de \textit{Learning Analytics}, devido à necessidade de análises escaláveis, justas e de baixo custo para dar suporte à aquisição da competência de leitura ao longo de inúmeros arquétipos de sala de aula \cite{klebanov2020detecting,daSilva2025,vanderVelde2025}.
 
-Modelos baseados na arquitetura Transformer tem se mostrado muito eficazes em tarefas de \textit{Audio Understanding}. \cite{NEURIPS2020_92d1e1eb} introduziram o Wav2Vec 2.0 que combina um extrator de características convolucional com um codificador contextual \textit{Transformer} capaz de aprender representações de fala diretamente de áudios por meio de aprendizado auto-supervisionado. \cite{pmlr-v202-radford23a} por sua vez, desenvolveram o Whisper, um modelo \textit{Transformer} codificador-decodificador treinado em 680.000 horas de dados de áudio multitarefa e multilíngue, demonstrando que o treinamento em larga-escala possibilita uma surpreendente generalização ao longo de múltiplos \textit{benchmarks}.
+\textit{Speech Encoders} pré-treinados baseados em \textit{Transformers} têm se mostrado muito eficazes em tarefas de \textit{Audio Understanding}. \cite{NEURIPS2020_92d1e1eb} introduziram o Wav2Vec 2.0 que combina um extrator de características convolucional com um codificador contextual \textit{Transformer} capaz de aprender representações de fala diretamente de áudios por meio de aprendizado auto-supervisionado. \cite{pmlr-v202-radford23a} por sua vez, desenvolveram o Whisper, um modelo \textit{Transformer} codificador-decodificador treinado em 680.000 horas de dados de áudio multitarefa e multilíngue, demonstrando que o treinamento em larga-escala possibilita uma surpreendente generalização ao longo de múltiplos \textit{benchmarks}.
 
 Para além disso, esses modelos têm se apresentado como alternativas promissoras para a automatização da avaliação da fluência oral de leitura. \cite{vaidya2024deep}, por exemplo, demonstraram que representações extraídas do modelo Wav2Vec 2.0 possibilitam estimar a fluência de leitura com maior precisão do que abordagens tradicionais fundamentadas na extração manual de atributos. Similarmente, \cite{henkel2025supporting} obtiveram um coeficiente de correlação de 0,98 entre avaliações humanas e estimativas automatizadas da quantidade de palavras corretamente lidas por minuto, utilizando transcrições produzidas pelo modelo Whisper.
 
-Embora esses resultados evidenciem o potencial das arquiteturas \textit{Transformer} para avaliação automática de fluência em leitura, ainda persistem limitações importantes quanto a sua aplicação nesse contexto. Primeiro, esses modelos são treinados predominantemente em vozes de adultos, o que compromete seu desempenho em tarefas que envolvem fala infantil, cujas particularidades incluem frequências fundamentais mais elevadas, articulação fonética ainda em desenvolvimento e disfluências frequentes de leitura \cite{Attia2024,daSilva2025}. Segundo, decodificadores de linguagem como os usados no Whisper podem auto-corrigir erros de leitura. \cite{romana2024fluencybank} aponta que o modelo é capaz de remover a maioria das disfluências presentes na fala durante o processo de transcrição. Por fim, existe uma escassez de dados para ORF em português, o que compromete a aplicação desse tipo de solução no contexto brasileiro.
+Trabalhos sobre ORF usualmente estimam o número de palavras lidas corretamente por minuto (WCPM, do inglês \textit{Words Correct Per Minute}) \cite{bolanos2011flora, proencca2017automatic, nese2021evidence, henkel2025supporting}. Este trabalho, por outro lado, optou por usar uma escala de nível de fluência de leitura se baseando na escala promovida pela ONG Educar pra Valer e que é o padrão usado em várias cidades brasileiras. Esses níveis se encontram em escalas ordinais e, portanto, torna-se necessário o uso de métodos de \textit{machine learning} para reforçar isso durante o treinamento dos modelos. Métodos como \textit{Ordinal Binary Decomposition with Independent Thresholds}, CORN e CORAL são comumente usados com este propósito \cite{frank2001simple, shi2023deep, cao2020rank}.
 
-Neste contexto, este estudo tem como objetivo treinar um modelo para a avaliação automática da fluência de leitura oral de crianças falantes de português brasileiro. Como principais contribuições, o trabalho apresenta: (i) um modelo baseado em \textit{Transformer} que não utiliza um decodificador textual, evitando a autocorreção de erros de leitura durante a transcrição; (ii) um modelo treinado em um conjunto de dados composto por vozes infantis do primeiro ao terceiro ano do ensino fundamental, com o objetivo de aprimorar a avaliação da fluência em vozes infantis; e (iii) uma análise comparativa de estratégias de ajuste fino de modelos \textit{Transformer} no contexto de ORF em português brasileiro.
+Embora esses resultados evidenciem o potencial das arquiteturas \textit{Transformer} para avaliação automática de fluência em leitura, ainda persistem limitações importantes quanto a sua aplicação nesse contexto. Primeiro, esses modelos são treinados predominantemente em vozes de adultos, o que compromete seu desempenho em tarefas que envolvem fala infantil, cujas particularidades incluem frequências fundamentais mais elevadas, articulação fonética ainda em desenvolvimento e disfluências frequentes de leitura \cite{Attia2024,daSilva2025}. Segundo, decodificadores de linguagem como os usados no Whisper podem autocorrigir erros de leitura. \cite{romana2024fluencybank} apontam que o modelo é capaz de remover a maioria das disfluências presentes na fala durante o processo de transcrição. Por fim, existe uma escassez de dados para ORF em português, o que compromete a aplicação desse tipo de solução no contexto brasileiro.
+
+Neste contexto, este estudo tem como objetivo investiga o ajuste fine com LoRA e descongelamento progressivo de \textit{Speech Encoders} pré-treinados na avaliação do nível de leitura de crianças falantes de português brasileiro em escala ordinal. Como principais contribuições, o trabalho apresenta: (i) um modelo de avaliação ordinal do nível de leitura oral, baseado em speech encoders pré-treinados, que dispensa decodificador textual e é ajustado com fala infantil do 1º ao 3º ano; e (ii) uma análise comparativa de estratégias de ajuste fino de \textit{speech encoders} pré-treinados.
 
 \section{Trabalhos Relacionados}
 Lorem ipsum
+
 \section{Materiais e Métodos}
-Lorem ipsum
+
+\subsection{Conjunto de Dados e Avaliação}
+Esta pesquisa foi desenvolvida com base em uma coleção de áudios coletada pela Herby em escolas brasileiras, com estudantes do 1º ao 3º ano do ensino fundamental. Os alunos liam pequenas histórias em voz alta. O conjunto de dados da Herby é composto por 2.125 gravações de 952 alunos, totalizando ≈32 horas de áudio, posteriormente classificadas em 6 níveis de fluência de leitura oral: não leitor, leitor de sílabas, leitor de palavras, leitor de frases, leitor não fluente e leitor fluente. Na Figura \ref{fig:samples-per-level} é possível observar como as classes estão distribuídas ao longo dos nívels de ORF.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.8\linewidth]{images/herby-level-distribution.pdf}
+  \caption{Distribuição de áudios por nível de leitura no conjunto de dados da Herby (n = 2125 áudios de 952 alunos)}
+  \label{fig:samples-per-level}
+\end{figure}
+
+Para a gravação dos áudios, o aluno era retirado da sala de aula e, em um ambiente reservado, realizava a leitura de dois textos para um aplicador, que registrava o áudio e o enviava para uma base de dados, onde cada leitura era analisada. Após o registro, especialistas avaliavam as leituras em três aspectos: velocidade, precisão e fluência, atribuindo 1 ponto a cada aspecto. A pontuação total determinava o nível de fluência de leitura em que o estudante se enquadrava.
+
+Com o objetivo de preparar os dados para treinamento, para cada \textit{seed} de execução do experimento, o conjunto foi dividido em 3 subconjuntos: treino, validação e teste. Os dados foram particionados por criança em train (≈70\%), validation (≈10\%) e test (≈20\%), por meio de particionamento estratificado por grupos. A divisão estratificou pelo nível de leitura e garantiu que nenhum participante aparecesse em mais de uma partição. O procedimento foi repetido com três sementes (42, 43, 44), e em cada semente todos os modelos compartilharam a mesma partição. Na Tabela \ref{tab:splits} pode-se notar a quantidade de amostras e alunos por \textit{seed} e subconjunto.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{l rr rr rr}
+    \toprule
+    & \multicolumn{2}{c}{Treino}
+    & \multicolumn{2}{c}{Validação}
+    & \multicolumn{2}{c}{Teste} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    \textit{Seed} & Amostras & Alunos & Amostras & Alunos & Amostras & Alunos \\
+    \midrule
+    42 & 1486 & 662 & 213 & 96 & 426 & 194 \\
+    43 & 1487 & 664 & 213 & 98 & 425 & 190 \\
+    44 & 1487 & 667 & 213 & 94 & 425 & 191 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Tamanho dos \textit{splits} por \textit{seed}: número de exemplos e de usuários distintos.}
+  \label{tab:splits}
+\end{table}
+
+O desempenho dos modelos foi medido com métricas que levam em conta a natureza ordinal dos níveis de leitura. A métrica principal é o Quadratic Weighted Kappa (QWK). Ele mede a concordância entre o nível previsto e o anotado, desconta a concordância esperada por acaso e penaliza os erros pelo quadrado da distância entre os níveis. Assim, confundir "Não Leitor" com "Fluente" pesa muito mais do que confundir dois níveis vizinhos. Como complemento, reporta-se o erro absoluto médio entre níveis (nível MAE), que indica em quantos níveis o modelo erra em média, numa escala direta de interpretar. Reportamos ainda a acurácia adjacente, que é a proporção de previsões que acertam o nível ou erram por no máximo um, um nível de tolerância comparável à variação entre avaliadores humanos.
+
+As classes são desbalanceadas, com os extremos e os níveis intermediários pouco representados. Por isso, além da acurácia, usamos o macro-F1 e a precisão e o recall médios por classe, que dão o mesmo peso a cada nível e evitam que um modelo pareça bom só por acertar as classes majoritárias. Também reportamos F1 e recall por nível, para ver em que pontos da escala os modelos falham. Os resultados são média e desvio padrão de três seeds. Nas comparações entre modelos, estimam-se intervalos de confiança de 95\% com \textit{bootstrap} pareado, o que respeita a dependência entre as gravações de uma mesma criança.
+
+\subsection{Modelos e Treinamento}
+
+
 \section{Resultados}
+Lorem ipsum
+\subsection{XLS-R}
+Lorem ipsum
+\subsection{Whisper}
 Lorem ipsum
 \section{Discussão}
 Lorem ipsum
 \section{Conclusão}
 Lorem ipsum
-
 
 \bibliographystyle{sbc}
 \bibliography{sbc-template}
