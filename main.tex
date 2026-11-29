@@ -28,11 +28,11 @@
 \maketitle
 
 \begin{abstract}
-  Lorem ipsum
+  Assessing children's oral reading fluency is essential to monitor literacy development in the early school years, but manual assessment is costly, and existing automatic methods rely on transcriptions, which are error-prone for children's speech, and rarely address Brazilian Portuguese. This work investigates pretrained speech encoders adapted to Brazilian Portuguese to assess children's reading fluency level directly from audio on an ordinal scale. We used 2,125 recordings from 952 first- to third-grade students, annotated by experts into six levels, and compared the Distil-Whisper large-v3 and XLSR-53 Large encoders, fine-tuned through progressive adaptation with LoRA. Both encoders achieved substantial agreement with the experts (QWK of 0.772 to 0.814), with 88\% to 91\% of predictions within one level of the assigned one. Distil-Whisper large-v3 showed a modest but consistent advantage, and progressive adaptation brought no meaningful gains over training only the classification layer. The results indicate that the approach can support teachers in monitoring reading fluency more frequently.
 \end{abstract}
      
 \begin{resumo} 
-  Avaliar o nível de leitura de crianças tornou-se uma tarefa crucial em Learning Analytics devido à sua importância para o acompanhamento de alunos nos estágios iniciais de sua educação formal. Entretanto, métodos tradicionais de ORF usam transcrições e não são adaptados para o contexto brasileiro. Este trabalho, portanto, investiga o ajuste fino com LoRA e descongelamento progressivo de \textit{Speech Encoders} pré-treinados na avaliação do nível de leitura de crianças em escala ordinal. Para tanto, foram coletadas gravações de áudio de estudantes do primeiro ao terceiro ano do ensino fundamental, as quais foram posteriormente anotadas em seis níveis por especialistas. (Resultados). (Lições). (Contribuições).
+  Avaliar o nível de fluência de leitura de crianças é fundamental para acompanhar a alfabetização nos anos iniciais, mas a avaliação manual é custosa, e os métodos automáticos existentes dependem de transcrições, sujeitas a erros na fala infantil, e raramente consideram o português brasileiro. Este trabalho investiga \textit{speech encoders} pré-treinados e adaptados ao português brasileiro para avaliar, diretamente a partir do áudio e em escala ordinal, o nível de fluência de leitura de crianças. Foram utilizadas 2.125 gravações de 952 estudantes do 1º ao 3º ano do ensino fundamental, anotadas por especialistas em seis níveis, e comparados os codificadores do Distil-Whisper large-v3 e do XLSR-53 Large, ajustados por meio de adaptação progressiva com LoRA. Ambos alcançaram concordância substancial com os especialistas (QWK de 0,772 a 0,814), com 88\% a 91\% das previsões a no máximo um nível do atribuído. O Distil-Whisper large-v3 apresentou vantagem modesta, mas consistente, e a adaptação progressiva não trouxe ganhos expressivos em relação ao treinamento apenas da camada de classificação. Os resultados indicam que a abordagem pode apoiar professores no acompanhamento frequente da fluência de leitura.
 \end{resumo}
 
 \section{Introdução}\label{sec:intro}
@@ -259,9 +259,25 @@ Do ponto de vista prático, os resultados indicam que o modelo permite um acompa
 Este estudo apresenta limitações. Os dados provêm de uma única fonte e não são públicos, o que restringe a reprodutibilidade e a generalização para outros contextos escolares. As estimativas de variação baseiam-se em apenas três sementes. A adaptação progressiva não foi comparada com a aplicação de LoRA a todas as camadas desde o início nem com o ajuste fino completo, e a abordagem não foi comparada com um sistema baseado em transcrição nos mesmos dados. Por fim, o desbalanceamento entre os níveis limita o desempenho nos níveis intermediários.
 
 \section{Conclusão}
-% LEMBRETE (trabalhos futuros): avaliar a adaptação progressiva com LoRA em conjuntos maiores de fala infantil
-% e compará-la com a aplicação de LoRA às 8 camadas superiores desde o início do treinamento.
-Lorem ipsum
+% TEMPLATE DA CONCLUSÃO. Curta (3 a 4 parágrafos). Não introduzir resultados nem citações novas.
+% Estrutura: (1) objetivo e resposta principal; (2) contribuições; (3) implicação para a prática;
+% (4) trabalhos futuros, ligados às limitações da Discussão. Os [colchetes] são para escolher ou preencher.
+
+% (1) OBJETIVO E RESPOSTA PRINCIPAL: retomar o objetivo da introdução e responder em uma ou duas frases.
+Este trabalho investigou o uso de \textit{speech encoders} pré-treinados e adaptados ao português brasileiro na avaliação ordinal do nível de fluência de leitura de crianças, diretamente a partir do áudio e sem o uso de transcrições. Os resultados mostraram que essa avaliação é viável, com concordância substancial com os especialistas e erros concentrados em níveis adjacentes, e que o codificador do Distil-Whisper large-v3 apresentou vantagem modesta sobre o do XLSR-53 Large.
+
+% (2) CONTRIBUIÇÕES: espelhar as contribuições da introdução, agora com o que os resultados permitem afirmar.
+Como contribuições, o trabalho apresentou uma abordagem de avaliação ordinal da fluência de leitura de crianças do 1º ao 3º ano em português brasileiro sem transcrição, e uma análise comparativa entre codificadores e entre profundidades de adaptação com LoRA, a qual indicou que, nas condições avaliadas, treinar apenas a camada de classificação foi suficiente para alcançar o melhor desempenho.
+
+% (3) IMPLICAÇÃO PARA A PRÁTICA: apoio ao professor, nunca substituição (diretriz de Learning Analytics).
+Esses resultados sugerem que a abordagem pode apoiar professores e redes de ensino no acompanhamento mais frequente da fluência de leitura, sinalizando alunos que possivelmente precisem de atenção, com a decisão sobre o nível e as intervenções sendo à cargo dos educadores.
+
+% (4) TRABALHOS FUTUROS: um por limitação relevante da Discussão. Escolher 3 ou 4.
+% Candidatos: comparar a adaptação progressiva com LoRA nas 8 camadas desde o início e com ajuste fino completo;
+% avaliar a estratégia com mais dados de fala infantil; comparar com um sistema baseado em transcrição nos mesmos dados;
+% medir a concordância entre especialistas como referência; investigar o papel da prosódia nos níveis superiores
+% (Sem fluência × Frase); avaliar em dados de outras regiões e redes de ensino.
+Como trabalhos futuros, pretende-se comparar a adaptação progressiva com a aplicação de LoRA a todas as camadas desde o início do treinamento e com o ajuste fino completo, avaliar a estratégia em conjuntos maiores de fala infantil, comparar a abordagem com sistemas baseados em transcrição nos mesmos dados e investigar o papel da prosódia na distinção entre os níveis mais avançados.
 
 \bibliographystyle{sbc}
 \bibliography{sbc-template}
