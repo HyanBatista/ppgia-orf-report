@@ -25,7 +25,7 @@ As contribuições listadas no fim da introdução foram comparadas com os traba
 - **Faltam comparações.** Uma estratégia declarada como contribuição precisa mostrar que supera a alternativa óbvia, e não comparamos com:
   1. LoRA nas 8 camadas superiores **desde o início**, sem progressão;
   2. ajuste fino completo ou descongelamento de verdade.
-- **Os resultados são mistos:** o XLSR-53 melhorou até o estágio C, mas no Whisper os estágios B e C acrescentaram pouco em relação a treinar só o *head*.
+- **Os resultados não mostram ganho:** pela Tabela de estágios (QWK de validação), as diferenças entre os estágios A, B e C ficaram abaixo do desvio entre sementes nos dois codificadores (XLSR-53: 0,818 → 0,817 → 0,825; Whisper: 0,857 → 0,862 → 0,855). A observação anterior, de que "o XLSR-53 melhorou até o estágio C", não se confirmou nesses dados.
 - **Decisão:** rebaixar a estratégia para "uma das estratégias comparadas", o que é honesto com a evidência disponível.
 
 ### Contribuição (iii) antiga: prometia mais do que a metodologia entrega
@@ -40,6 +40,7 @@ As contribuições listadas no fim da introdução foram comparadas com os traba
 
 ## Pendente
 - [ ] **Rodar LoRA nas 8 camadas desde o início, sem progressão**, para os dois encoders e as três sementes. Se a adaptação progressiva vencer, ela volta a ser uma contribuição própria.
-- [ ] Na Discussão, comparar os estágios A, B e C nos dois encoders e registrar a falta das comparações acima como limitação.
+- [ ] Na Discussão, comparar os estágios A, B e C nos dois encoders e registrar a falta das comparações acima como limitação. Há um lembrete com as duas explicações possíveis (codificadores já adequados × poucos dados) na seção de Discussão do `main.tex`.
+- [ ] Conferir de onde veio a observação de que "o XLSR-53 melhorou até o estágio C" (outra métrica? teste em vez de validação? melhor semente?), já que a Tabela de estágios não a confirma.
 - [ ] Trocar a referência de Chevtchenko et al. pela versão publicada nos anais do AIED 2025, se houver.
 - [ ] Atualizar o resumo, que ainda fala em "ajuste fine com LoRA e descongelamento progressivo".
