@@ -38,7 +38,7 @@
 \section{Introdução}\label{sec:intro}
 Fluência Oral de Leitura (ORF, do inglês \textit{Oral Reading Fluency}) é um dos indicadores mais robustos de desenvolvimento de alfabetização durante os estágios da infância e da educação formal \cite{fuchs2001oral}. Frequentemente, ela é conceitualizada como a habilidade de ler com precisão, velocidade adequada e expressividade, também chamada de prosódia \cite{Hudson2005}. Adicionado a isso, está o fato de que o nível de ORF de uma criança está fortemente correlacionada com o seu nível de compreensão \cite{fuchs2001oral}. Tal correlação torna crucial para escolas acompanhar o desenvolvimento dessa competência ao longo dos estágios iniciais da educação formal dos estudantes.
 
-Todavia, a qualidade com que esse acompanhamento é feito é condicionada à quantidade de alunos que precisam ser avaliados em uma escola pelo corpo de professores. Quanto mais frequentes e criteriosas são as avaliações, mais onerosa essa tarefa se torna e, por consequência, mais propensa a erros humanos, o que pode, potencialmente, retardar a aplicação de intervenções. Tal atraso é particularmente preocupante, uma vez que a aplicação tardia de intervenções pode comprometer sua eficácia e, consequentemente, o desenvolvimento das habilidades de leitura dos estudantes \cite{al2014wait}. Diante disso, a avaliação automática de fluência de leitura emergiu como uma importante área de pesquisa no campo de \textit{Learning Analytics}, devido à necessidade de análises escaláveis, justas e de baixo custo para dar suporte à aquisição da competência de leitura ao longo de inúmeros arquétipos de sala de aula \cite{klebanov2020detecting,daSilva2025,vanderVelde2025}.
+Todavia, a qualidade com que esse acompanhamento é feito é condicionada à quantidade de alunos que precisam ser avaliados em uma escola pelo corpo de professores. Quanto mais frequentes e criteriosas são as avaliações, mais onerosa essa tarefa se torna e, por consequência, mais propensa a erros humanos, o que pode, potencialmente, retardar a aplicação de intervenções. Tal atraso é particularmente preocupante, uma vez que a aplicação tardia de intervenções pode comprometer sua eficácia e, consequentemente, o desenvolvimento das habilidades de leitura dos estudantes \cite{al2014wait}. Diante disso, a avaliação automática de fluência de leitura emergiu como uma importante área de pesquisa no campo de \textit{Learning Analytics}, devido à necessidade de análises escaláveis, justas e de baixo custo para dar suporte à aquisição da competência de leitura em diferentes contextos escolares \cite{klebanov2020detecting,daSilva2025,vanderVelde2025}.
 
 Nesse cenário, \textit{speech encoders} pré-treinados têm se apresentado como alternativas promissoras. O Wav2Vec 2.0 aprende representações de fala diretamente do áudio por meio de aprendizado autossupervisionado \cite{NEURIPS2020_92d1e1eb}, e o Whisper, um modelo codificador-decodificador treinado em 680 mil horas de áudio multilíngue, generaliza bem para diversos \textit{benchmarks} de reconhecimento de fala \cite{pmlr-v202-radford23a}. Na avaliação da fluência de leitura, \cite{vaidya2024deep} mostraram que representações do Wav2Vec 2.0 estimam a fluência com maior precisão do que atributos extraídos manualmente, e \cite{henkel2025supporting} obtiveram correlação de 0,98 entre avaliações humanas e estimativas automáticas do número de palavras lidas corretamente por minuto a partir de transcrições do Whisper.
 
@@ -68,12 +68,12 @@ Assim como os trabalhos voltados à leitura infantil, este estudo avalia a fluê
 \section{Materiais e Métodos}
 
 \subsection{Conjunto de Dados e Avaliação}\label{sec:dados}
-Esta pesquisa foi desenvolvida com base em uma coleção de áudios coletada pela Herby em escolas brasileiras, com estudantes do 1º ao 3º ano do ensino fundamental. Os alunos liam pequenas histórias em voz alta. O conjunto de dados da Herby é composto por 2.125 gravações de 952 alunos, totalizando ≈32 horas de áudio, posteriormente classificadas em 6 níveis de fluência de leitura oral: \textit{Não Leitor}, \textit{Leitor de Sílabas}, \textit{Leitor de Palavras}, \textit{Leitor de Frases}, \textit{Leitor Não Fluente} e \textit{Leitor Fluente}. Na Figura \ref{fig:samples-per-level} é possível observar como as classes estão distribuídas ao longo dos nívels de ORF.
+Esta pesquisa foi desenvolvida com base em uma coleção de áudios coletada pela Herby em escolas brasileiras, com estudantes do 1º ao 3º ano do ensino fundamental. Os alunos liam pequenas histórias em voz alta. O conjunto de dados da Herby é composto por 2.125 gravações de 952 alunos, totalizando $\approx 32$ horas de áudio, posteriormente classificadas em 6 níveis de fluência de leitura oral: \textit{Não Leitor}, \textit{Leitor de Sílabas}, \textit{Leitor de Palavras}, \textit{Leitor de Frases}, \textit{Leitor Não Fluente} e \textit{Leitor Fluente}. Na Figura \ref{fig:samples-per-level} é possível observar como as classes estão distribuídas ao longo dos nívels de ORF.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.8\linewidth]{images/herby-level-distribution.pdf}
-  \caption{Distribuição de áudios por nível de leitura no conjunto de dados da Herby (n = 2125 áudios de 952 alunos)}
+  \caption{Distribuição de áudios por nível de leitura no conjunto de dados da Herby (2.125 gravações de 952 alunos).}
   \label{fig:samples-per-level}
 \end{figure}
 
@@ -100,7 +100,7 @@ Com o objetivo de preparar os dados para treinamento, para cada semente de execu
   \label{tab:splits}
 \end{table}
 
-O desempenho dos modelos foi medido com métricas que levam em conta a natureza ordinal dos níveis de leitura. A métrica principal foi o \textit{Quadratic Weighted Kappa (QWK)}. Ela mede a concordância entre o nível previsto e o anotado, desconta a concordância esperada por acaso e penaliza os erros pelo quadrado da distância entre os níveis. Assim, confundir \textit{Não Leitor} com \textit{Fluente} pesa muito mais do que confundir dois níveis vizinhos. Como complemento, reporta-se o erro absoluto médio entre níveis (nível MAE), que indica em quantos níveis o modelo erra em média, numa escala direta de interpretar. Reportamos ainda a acurácia adjacente, que é a proporção de previsões que acertam o nível ou erram por no máximo um, um nível de tolerância comparável à variação entre avaliadores humanos.
+O desempenho dos modelos foi medido com métricas que levam em conta a natureza ordinal dos níveis de leitura. A métrica principal foi o \textit{Quadratic Weighted Kappa (QWK)}. Ela mede a concordância entre o nível previsto e o anotado, desconta a concordância esperada por acaso e penaliza os erros pelo quadrado da distância entre os níveis. Assim, confundir \textit{Não Leitor} com \textit{Fluente} pesa muito mais do que confundir dois níveis vizinhos. Como complemento, reporta-se o erro absoluto médio entre níveis (nível MAE), que indica em quantos níveis o modelo erra em média, numa escala direta de interpretar. Reportamos ainda a acurácia adjacente, que é a proporção de previsões que acertam o nível ou erram por no máximo um.
 
 As classes são desbalanceadas, com os extremos e os níveis intermediários pouco representados. Por isso, além da acurácia, usamos o macro-F1 e a precisão e o recall médios por classe, que dão o mesmo peso a cada nível e evitam que um modelo pareça bom só por acertar as classes majoritárias. Também reportamos F1 e recall por nível, para ver em que pontos da escala os modelos falham. Os resultados são média e desvio padrão de três seeds. Nas comparações entre modelos, estimam-se intervalos de confiança de 95\% com \textit{bootstrap} pareado, o que respeita a dependência entre as gravações de uma mesma criança.
 
@@ -168,15 +168,15 @@ O Distil-Whisper large-v3 obteve QWK 0,042 superior ao do XLSR-53 Large, em méd
     \toprule
     Semente & $\Delta$QWK & $\Delta$MAE & $\Delta$F1-macro \\
     \midrule
-    42 & $\mathbf{+0.044}$ {\scriptsize [$+0.001$; $+0.089$]}
-       & $-0.026$ {\scriptsize [$-0.098$; $+0.050$]}
-       & $-0.048$ {\scriptsize [$-0.098$; $+0.003$]} \\
-    43 & $+0.030$ {\scriptsize [$-0.014$; $+0.084$]}
-       & $\mathbf{-0.111}$ {\scriptsize [$-0.205$; $-0.024$]}
-       & $\mathbf{+0.057}$ {\scriptsize [$+0.010$; $+0.107$]} \\
-    44 & $\mathbf{+0.051}$ {\scriptsize [$+0.007$; $+0.096$]}
-       & $\mathbf{-0.099}$ {\scriptsize [$-0.169$; $-0.025$]}
-       & $+0.045$ {\scriptsize [$-0.002$; $+0.093$]} \\
+    42 & $\mathbf{+0{,}044}$ {\scriptsize [$+0{,}001$; $+0{,}089$]}
+       & $-0{,}026$ {\scriptsize [$-0{,}098$; $+0{,}050$]}
+       & $-0{,}048$ {\scriptsize [$-0{,}098$; $+0{,}003$]} \\
+    43 & $+0{,}030$ {\scriptsize [$-0{,}014$; $+0{,}084$]}
+       & $\mathbf{-0{,}111}$ {\scriptsize [$-0{,}205$; $-0{,}024$]}
+       & $\mathbf{+0{,}057}$ {\scriptsize [$+0{,}010$; $+0{,}107$]} \\
+    44 & $\mathbf{+0{,}051}$ {\scriptsize [$+0{,}007$; $+0{,}096$]}
+       & $\mathbf{-0{,}099}$ {\scriptsize [$-0{,}169$; $-0{,}025$]}
+       & $+0{,}045$ {\scriptsize [$-0{,}002$; $+0{,}093$]} \\
     \bottomrule
   \end{tabular}
   \caption{Diferença Whisper $-$ XLSR no conjunto de teste de cada semente, com intervalo de confiança de 95\% obtido por \textit{bootstrap} pareado sobre crianças (2.000 reamostragens).}
@@ -227,7 +227,7 @@ Os resultados indicam que \textit{speech encoders} pré-treinados e adaptados ao
 % ler frases inteiras de ler com fluência.
 % Comparação com a literatura: Vaidya et al. e Proença et al. relatam correlação com notas contínuas; as métricas
 % não são diretamente comparáveis ao QWK. Dizer isso explicitamente.
-A concentração dos erros em níveis vizinhos é compatível com a natureza ordinal da escala, na qual as fronteiras entre níveis adjacentes são menos nítidas do que entre níveis distantes. A maior dificuldade observada no nível \textit{Palavras}, cujas previsões se dividiram entre \textit{Sílabas} e \textit{Frase}, pode refletir tanto sua menor representação no conjunto de dados quanto sua posição intermediária entre dois níveis com características acústicas próximas. Já a tendência de classificar leituras \textit{Sem fluência} como \textit{Frase} sugere que a distinção entre esses níveis depende de aspectos prosódicos que os codificadores capturam apenas parcialmente / outra hipótese. Em relação a trabalhos anteriores, a comparação direta é limitada, pois \cite{vaidya2024deep} e \cite{proencca2017automatic} avaliam seus modelos por correlação com notas contínuas, e não por medidas de concordância ordinal.
+A concentração dos erros em níveis vizinhos é compatível com a natureza ordinal da escala, na qual as fronteiras entre níveis adjacentes são menos nítidas do que entre níveis distantes. A maior dificuldade observada no nível \textit{Palavras}, cujas previsões se dividiram entre \textit{Sílabas} e \textit{Frase}, pode refletir tanto sua menor representação no conjunto de dados quanto sua posição intermediária entre dois níveis com características acústicas próximas. Já a tendência de classificar leituras \textit{Sem fluência} como \textit{Frase} sugere que a distinção entre esses níveis depende de aspectos prosódicos que os codificadores capturam apenas parcialmente. Em relação a trabalhos anteriores, a comparação direta é limitada, pois \cite{vaidya2024deep} e \cite{proencca2017automatic} avaliam seus modelos por correlação com notas contínuas, e não por medidas de concordância ordinal.
 
 % (3) QP2 - POR QUE O WHISPER VENCE. Hipóteses, não conclusões.
 % (1) tamanho do codificador do Whisper (32 camadas, d = 1.280, contra 24 camadas, d = 1.024) e volume de dados
