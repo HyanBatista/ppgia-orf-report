@@ -40,37 +40,30 @@ Fluência Oral de Leitura (ORF, do inglês \textit{Oral Reading Fluency}) é um 
 
 Todavia, a qualidade com que esse acompanhamento é feito é condicionada à quantidade de alunos que precisam ser avaliados em uma escola pelo corpo de professores. Quanto mais frequentes e criteriosas são as avaliações, mais onerosa essa tarefa se torna e, por consequência, mais propensa a erros humanos, o que pode, potencialmente, retardar a aplicação de intervenções. Tal atraso é particularmente preocupante, uma vez que a aplicação tardia de intervenções pode comprometer sua eficácia e, consequentemente, o desenvolvimento das habilidades de leitura dos estudantes \cite{al2014wait}. Diante disso, a avaliação automática de fluência de leitura emergiu como uma importante área de pesquisa no campo de \textit{Learning Analytics}, devido à necessidade de análises escaláveis, justas e de baixo custo para dar suporte à aquisição da competência de leitura ao longo de inúmeros arquétipos de sala de aula \cite{klebanov2020detecting,daSilva2025,vanderVelde2025}.
 
-\textit{Speech Encoders} pré-treinados baseados em \textit{Transformers} têm se mostrado muito eficazes em tarefas de \textit{Audio Understanding}. \cite{NEURIPS2020_92d1e1eb} introduziram o Wav2Vec 2.0 que combina um extrator de características convolucional com um codificador contextual \textit{Transformer} capaz de aprender representações de fala diretamente de áudios por meio de aprendizado auto-supervisionado. \cite{pmlr-v202-radford23a} por sua vez, desenvolveram o Whisper, um modelo \textit{Transformer} codificador-decodificador treinado em 680.000 horas de dados de áudio multitarefa e multilíngue, demonstrando que o treinamento em larga-escala possibilita uma surpreendente generalização ao longo de múltiplos \textit{benchmarks}.
-
-Para além disso, esses modelos têm se apresentado como alternativas promissoras para a automatização da avaliação da fluência oral de leitura. \cite{vaidya2024deep}, por exemplo, demonstraram que representações extraídas do modelo Wav2Vec 2.0 possibilitam estimar a fluência de leitura com maior precisão do que abordagens tradicionais fundamentadas na extração manual de atributos. Similarmente, \cite{henkel2025supporting} obtiveram um coeficiente de correlação de 0,98 entre avaliações humanas e estimativas automatizadas da quantidade de palavras corretamente lidas por minuto, utilizando transcrições produzidas pelo modelo Whisper.
+Nesse cenário, \textit{speech encoders} pré-treinados têm se apresentado como alternativas promissoras. O Wav2Vec 2.0 aprende representações de fala diretamente do áudio por meio de aprendizado autossupervisionado \cite{NEURIPS2020_92d1e1eb}, e o Whisper, um modelo codificador-decodificador treinado em 680 mil horas de áudio multilíngue, generaliza bem para diversos \textit{benchmarks} de reconhecimento de fala \cite{pmlr-v202-radford23a}. Na avaliação da fluência de leitura, \cite{vaidya2024deep} mostraram que representações do Wav2Vec 2.0 estimam a fluência com maior precisão do que atributos extraídos manualmente, e \cite{henkel2025supporting} obtiveram correlação de 0,98 entre avaliações humanas e estimativas automáticas do número de palavras lidas corretamente por minuto a partir de transcrições do Whisper.
 
 Trabalhos sobre ORF usualmente estimam o número de palavras lidas corretamente por minuto (WCPM, do inglês \textit{Words Correct Per Minute}) \cite{bolanos2011flora, proencca2017automatic, nese2021evidence, henkel2025supporting}. Este trabalho, por outro lado, optou por usar uma escala de nível de fluência de leitura se baseando na escala promovida pela ONG Educar pra Valer e que é o padrão usado em várias cidades brasileiras. Esses níveis se encontram em escalas ordinais e, portanto, torna-se necessário o uso de métodos de \textit{machine learning} para reforçar isso durante o treinamento dos modelos. Métodos como \textit{Ordinal Binary Decomposition with Independent Thresholds}, CORN e CORAL são comumente usados com este propósito \cite{frank2001simple, shi2023deep, cao2020rank}.
 
 Embora esses resultados evidenciem o potencial das arquiteturas \textit{Transformer} para avaliação automática de fluência em leitura, ainda persistem limitações importantes quanto a sua aplicação nesse contexto. Primeiro, esses modelos são treinados predominantemente em vozes de adultos, o que compromete seu desempenho em tarefas que envolvem fala infantil, cujas particularidades incluem frequências fundamentais mais elevadas, articulação fonética ainda em desenvolvimento e disfluências frequentes de leitura \cite{Attia2024,daSilva2025}. Segundo, decodificadores de linguagem como os usados no Whisper podem autocorrigir erros de leitura. \cite{romana2024fluencybank} apontam que o modelo é capaz de remover a maioria das disfluências presentes na fala durante o processo de transcrição. Por fim, existe uma escassez de dados para ORF em português, o que compromete a aplicação desse tipo de solução no contexto brasileiro.
 
-Neste contexto, este estudo tem como objetivo investigar o ajuste fino com LoRA e descongelamento progressivo de \textit{Speech Encoders} pré-treinados na avaliação do nível de leitura de crianças falantes de português brasileiro em escala ordinal. Como principais contribuições, o trabalho apresenta: (i) um modelo de avaliação ordinal do nível de leitura oral, baseado em \textit{speech encoders} pré-treinados, que dispensa decodificador textual e é ajustado com fala infantil do 1º ao 3º ano; (ii) uma estratégia de adaptação progressiva com LoRA, na qual os adaptadores treinados em um estágio são incorporados aos pesos do codificador e novos adaptadores são aplicados a um número crescente de camadas, do topo para baixo; e (iii) uma análise comparativa de estratégias de ajuste fino de \textit{speech encoders} pré-treinados.
+Neste contexto, este estudo tem como objetivo investigar o ajuste fino com LoRA e adaptação progressiva de \textit{speech encoders} pré-treinados na avaliação do nível de leitura de crianças falantes de português brasileiro em escala ordinal. Para isso, o estudo busca responder às seguintes questões de pesquisa (QP):
+
+\begin{description}
+  \item[QP1:] É viável avaliar ordinalmente o nível de fluência de leitura de crianças diretamente a partir do áudio, sem o uso de transcrições, com \textit{speech encoders} pré-treinados e adaptados ao português brasileiro?
+  \item[QP2:] Em que medida o codificador utilizado, Whisper ou XLSR-53, influencia o desempenho nessa tarefa?
+  \item[QP3:] A ampliação progressiva da profundidade da adaptação com LoRA melhora o desempenho em relação ao treinamento apenas da camada de classificação?
+\end{description}
+
+Como principais contribuições, o trabalho apresenta: (i) uma abordagem de avaliação ordinal do nível de fluência de leitura oral de crianças do 1º ao 3º ano em português brasileiro, baseada em \textit{speech encoders} pré-treinados e adaptados ao idioma, que classifica o nível diretamente a partir do áudio, sem transcrição; e (ii) uma análise comparativa entre os codificadores do Whisper e do XLSR-53 e entre diferentes profundidades de adaptação com LoRA, incluindo uma estratégia de adaptação progressiva em que os adaptadores de cada estágio são incorporados aos pesos e novos adaptadores são aplicados a um número crescente de camadas.
 
 \section{Trabalhos Relacionados}
+A maior parte dos sistemas de avaliação automática da leitura oral transcreve a fala por meio de reconhecimento automático de fala, alinha a transcrição ao texto de referência e, a partir desse alinhamento, calcula o WCPM ou detecta erros de leitura \cite{gao2024reading}. No Brasil, esse arranjo tem sido usado para automatizar avaliações de fluência das redes públicas \cite{soares2018avaliacao} e chegou a ser aplicado em larga escala com alunos do 2º ano \cite{rocha2024avaliacao}. A qualidade dessas avaliações, porém, depende da fidelidade da transcrição: \cite{gao2024reading} observaram que o Whisper, mesmo com taxa de erro de palavras (WER) de 9,8\% em fala infantil, alcança F1 de apenas 0,52 na detecção de erros de leitura, e sistemas de reconhecimento apresentam viés contra a fala disfluente \cite{mujtaba2024lost}. Trabalhos recentes buscam contornar esse problema fornecendo o texto de referência ao \textit{speech encoder} como \textit{prompt} \cite{smith2025prompting, hyansbie}. Paralelamente ao WCPM, a fluência é avaliada, também, por escalas de níveis atribuídos por especialistas, como a do NAEP \cite{daane2005fourth}. Notas desse tipo foram previstas a partir de atributos de acurácia, velocidade e prosódia, tratando-as como alvos contínuos \cite{sabu2024predicting}, e por meio de aprendizado de máquina em avaliações de larga escala \cite{daSilva2025}.
 
-\subsection{Avaliação automática da fluência de leitura oral}
-A maior parte dos sistemas de avaliação automática da leitura oral segue um mesmo arranjo: a fala é transcrita por um sistema de reconhecimento automático de fala, a transcrição é alinhada ao texto de referência e, a partir desse alinhamento, calcula-se o WCPM ou detectam-se erros de leitura \cite{molenaar2023automatic, gao2024reading}. No Brasil, esse arranjo tem sido empregado para automatizar avaliações de fluência em larga escala das redes públicas de ensino, combinando reconhecimento de fala \cite{soares2018avaliacao}, alinhamento forçado \cite{gomes2019uso} e conversão grafema-fonema adaptada à variação regional e à fala infantil \cite{mello2025improving}, o que resultou em sistemas que encaminham à revisão humana apenas os casos mais incertos \cite{carchedi2021avalia} e na primeira correção automática da fluência leitora em larga escala no país, com alunos do 2º ano \cite{rocha2024avaliacao}. Abordagens semelhantes foram aplicadas à leitura de pseudopalavras, com um modelo autossupervisionado como transcritor \cite{assis2022classificacao}, e à detecção de erros de pronúncia e disfluências na leitura de crianças em português europeu \cite{proenca2018mispronunciation}.
+Uma alternativa ao uso de transcrições é avaliar a fala diretamente a partir de representações aprendidas por modelos autossupervisionados. Com o Wav2Vec 2.0, \cite{liu2023asrfree} avaliaram a fluência de falantes de inglês como segunda língua sem reconhecimento de fala, \cite{banno2022proficiency} superaram abordagens baseadas em transcrições, inclusive manuais, na avaliação da proficiência oral, e \cite{vaidya2024deep} superaram atributos manuais na predição da fluência de leitura de crianças. De forma semelhante, \cite{chevtchenko2025end} ajustaram o Wav2Vec 2.0, o HuBERT e o Whisper para avaliar, de ponta a ponta, a leitura de palavras e letras por crianças em xhosa. Nesses trabalhos, os níveis de proficiência são tratados como valores contínuos ou como classes nominais. Formulações que consideram a ordem entre os níveis surgiram apenas recentemente na avaliação da fala: \cite{lo2025effective}, por exemplo, propuseram uma perda ordinal que elevou o F1-macro de 26,28 para 35,55 em relação à entropia cruzada.
 
-Nesse arranjo, a qualidade da avaliação depende da fidelidade da transcrição. \cite{molenaar2023automatic} obtiveram concordância substancial com avaliadores humanos na avaliação da acurácia da leitura de crianças neerlandesas somente quando o modelo de linguagem incluía os erros de leitura observados, e \cite{gao2024reading} observaram que o Whisper, mesmo com taxa de erro de palavras (WER) de 9,8\% em fala infantil, alcança F1 de apenas 0,52 na detecção desses erros. Sistemas de reconhecimento de fala também apresentam viés contra a fala disfluente \cite{mujtaba2024lost} e podem gerar frases inexistentes no áudio, sobretudo em trechos com pausas longas \cite{koenecke2024careless}. Para aproximar a transcrição do que foi efetivamente lido, trabalhos recentes fornecem o texto de referência ao Whisper como \textit{prompt} \cite{gao2025improving} ou o treinam com \textit{tokens} específicos para erros de leitura \cite{smith2025prompting}.
+Um desafio comum a essas abordagens é que a fala infantil apresenta maior variabilidade acústica e linguística do que a fala adulta, o que dificulta seu reconhecimento automático. \cite{fan2024benchmarking} mostraram que o Whisper \textit{large-v3} apresenta WER de 19,9\% no CSLU OGI Kids sem ajuste e de 1,4\% após o ajuste fino, e ganhos semelhantes foram obtidos ao adaptar o Wav2Vec 2.0 \cite{jain2023wav2vec2} e o Whisper \cite{Attia2024} a vozes de crianças, inclusive em português brasileiro \cite{rodrigues2026automatic}. Diante da escassez de dados infantis, diversos trabalhos recorrem a métodos de adaptação eficientes em parâmetros, como variantes de LoRA \cite{liu2024sparsely} e o ajuste de apenas partes do modelo, que reduziu o WER em 9\%, em termos relativos, em comparação com o ajuste fino completo \cite{rolland2024introduction}.
 
-Paralelamente ao WCPM, a fluência é avaliada por escalas de níveis atribuídos por especialistas, como a escala de fluência de leitura oral do NAEP, composta por quatro níveis \cite{daane2005fourth}, que também consideram a expressividade da leitura. \cite{proencca2017automatic} e \cite{sabu2024predicting} preveem notas desse tipo a partir de atributos de acurácia, velocidade e prosódia extraídos com o auxílio de reconhecimento de fala, e \cite{sabu2024predicting} mostraram que os atributos prosódicos têm peso relevante na proficiência percebida pelos avaliadores. Em ambos os casos, as notas são tratadas como alvos contínuos e previstas por regressão. \cite{daSilva2025}, por sua vez, propuseram uma abordagem de aprendizado de máquina para avaliar a fluência de leitura de estudantes dos anos iniciais em avaliações de larga escala.
-
-\subsection{Avaliação da fala com representações autossupervisionadas}
-Uma alternativa ao uso de transcrições é avaliar a fala diretamente a partir de representações aprendidas por modelos autossupervisionados. \cite{liu2023asrfree} avaliaram a fluência de falantes de inglês como segunda língua a partir de representações do Wav2Vec 2.0, sem reconhecimento de fala, e obtiveram desempenho equivalente ao de sistemas baseados em transcrição na leitura em voz alta. \cite{banno2022proficiency} ajustaram o Wav2Vec 2.0 para avaliar a proficiência oral e superaram abordagens baseadas em transcrições, inclusive manuais. Na leitura infantil, \cite{vaidya2024deep} ajustaram o Wav2Vec 2.0 para prever a nota de fluência de crianças aprendizes de inglês e superaram um sistema baseado em atributos manuais.
-
-Nesses trabalhos, os níveis de proficiência são tratados como valores contínuos ou como classes nominais \cite{banno2022proficiency, vaidya2024deep}. Formulações que consideram a ordem entre os níveis surgiram apenas recentemente na avaliação automática da fala: \cite{wu2024optimizing} propuseram um regularizador que aproxima as representações de níveis vizinhos, e \cite{lo2025effective} propuseram uma perda ordinal que elevou o F1-macro de 26,28 para 35,55 em relação à entropia cruzada na avaliação de proficiência oral. Fora desse domínio, a decomposição do problema em subtarefas binárias já foi aplicada ao reconhecimento de emoções na fala, com ganhos sobre a formulação categórica \cite{han2020ordinal}. Para a avaliação desses sistemas, recomenda-se o uso de medidas de concordância sensíveis à distância entre os níveis, em vez de acurácia ou correlação \cite{yannakoudakis2015evaluating}.
-
-\subsection{Modelos de fundação de fala e vozes infantis}
-A fala infantil apresenta maior variabilidade acústica e linguística do que a fala adulta, o que dificulta seu reconhecimento automático, sobretudo em crianças mais novas \cite{shivakumar2022endtoend}. Os recursos disponíveis para esse domínio concentram-se no inglês, como os corpora MyST e CSLU OGI Kids, sendo o LetsRead, com cerca de 20 horas de leitura de 284 crianças portuguesas, um dos poucos em língua portuguesa \cite{proenca2016letsread}. Ao comparar modelos de fundação supervisionados e autossupervisionados em fala infantil, \cite{fan2024benchmarking} mostraram que o Whisper \textit{large-v3} apresenta WER de 12,6\% no MyST e de 19,9\% no CSLU OGI Kids sem ajuste, valores que caem para 9,1\% e 1,4\% após o ajuste fino. Ganhos semelhantes foram obtidos ao adaptar o Wav2Vec 2.0 \cite{jain2023wav2vec2} e o Whisper \cite{jain2023adaptation, Attia2024} a vozes de crianças. Em português brasileiro, o Wav2Vec 2.0 apresentou WER inferior ao de modelos supervisionados na transcrição da leitura de narrativas breves por crianças \cite{ferreira2022avaliacao}, e seu ajuste fino com transcrições fonêmicas reduziu a taxa de erro de fonemas no reconhecimento de palavras isoladas lidas por alunos do 2º e 3º anos \cite{rodrigues2026automatic}.
-
-Como os dados infantis são escassos, diversos trabalhos recorrem a métodos de adaptação eficientes em parâmetros: \cite{liu2024sparsely} adaptaram o Whisper com variantes de LoRA, \cite{rolland2024shared} propuseram adaptadores compartilhados entre camadas, e \cite{rolland2024introduction} mostraram que ajustar apenas partes do modelo reduz o WER em 9\%, em termos relativos, em comparação com o ajuste fino completo. \cite{sinha2025layerwise}, por sua vez, observaram que a utilidade das representações autossupervisionadas para a fala infantil varia conforme a camada do codificador.
-
-\subsection{Posicionamento deste trabalho}
-Assim como os trabalhos voltados à leitura infantil, este estudo avalia a fluência de crianças em fase de alfabetização e, assim como \cite{vaidya2024deep}, realiza essa avaliação diretamente a partir do áudio, com \textit{speech encoders} pré-treinados. Diferentemente dos sistemas baseados em transcrição, a avaliação dispensa o reconhecimento de fala e o alinhamento com o texto de referência. Diferentemente de \cite{vaidya2024deep}, os níveis de fluência são modelados como variável ordinal, e os codificadores, previamente adaptados ao português brasileiro, são ajustados à fala de crianças do 1º ao 3º ano por meio de adaptação progressiva com LoRA.
+Assim como os trabalhos voltados à leitura infantil, este estudo avalia a fluência de crianças em fase de alfabetização e realiza essa avaliação diretamente a partir do áudio, com \textit{speech encoders} pré-treinados, assim como \cite{vaidya2024deep} e \cite{chevtchenko2025end}. Diferentemente dos sistemas baseados em transcrição, a avaliação dispensa o reconhecimento de fala e o alinhamento com o texto de referência. Diferentemente desses dois trabalhos, os níveis de fluência são modelados como variável ordinal, e os codificadores, previamente adaptados ao português brasileiro, são ajustados à fala de crianças do 1º ao 3º ano por meio de adaptação progressiva com LoRA.
 
 \section{Materiais e Métodos}
 
@@ -86,7 +79,7 @@ Esta pesquisa foi desenvolvida com base em uma coleção de áudios coletada pel
 
 Para a gravação dos áudios, o aluno era retirado da sala de aula e, em um ambiente reservado, realizava a leitura de dois textos para um aplicador, que registrava o áudio e o enviava para uma base de dados, onde cada leitura era analisada. Após o registro, especialistas avaliavam as leituras em três aspectos: velocidade, precisão e fluência, atribuindo 1 ponto a cada aspecto. A pontuação total determinava o nível de fluência de leitura em que o estudante se enquadrava.
 
-Com o objetivo de preparar os dados para treinamento, para cada semente de execução do experimento, o conjunto foi dividido em 3 subconjuntos: treino, validação e teste. Os dados foram particionados por criança em treino (≈70\%), validação (≈10\%) e teste (≈20\%), por meio de particionamento estratificado por grupos. A divisão estratificou pelo nível de leitura e garantiu que nenhum participante aparecesse em mais de uma partição. O procedimento foi repetido com três sementes (42, 43, 44), e em cada semente todos os modelos compartilharam a mesma partição. A Tabela~\ref{tab:splits} apresenta a quantidade de amostras e de alunos por semente e subconjunto.
+Com o objetivo de preparar os dados para treinamento, para cada semente de execução do experimento, o conjunto foi dividido em 3 subconjuntos: treino, validação e teste. Os dados foram particionados por criança em treino (≈70\%), validação (≈10\%) e teste (≈20\%), por meio de particionamento estratificado por grupos. A divisão estratificou pelo nível de leitura e garantiu que nenhum participante aparecesse em mais de uma partição. O procedimento foi repetido com três sementes (42, 43, 44), e em cada semente todos os modelos compartilharam a mesma partição. A Tabela~\ref{tab:splits} apresenta a quantidade de gravações e de alunos por semente e partição.
 
 \begin{table}[htbp]
   \centering
@@ -96,14 +89,14 @@ Com o objetivo de preparar os dados para treinamento, para cada semente de execu
     & \multicolumn{2}{c}{Validação}
     & \multicolumn{2}{c}{Teste} \\
     \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
-    Semente & Amostras & Alunos & Amostras & Alunos & Amostras & Alunos \\
+    Semente & Gravações & Alunos & Gravações & Alunos & Gravações & Alunos \\
     \midrule
-    42 & 1486 & 662 & 213 & 96 & 426 & 194 \\
-    43 & 1487 & 664 & 213 & 98 & 425 & 190 \\
-    44 & 1487 & 667 & 213 & 94 & 425 & 191 \\
+    42 & 1.486 & 662 & 213 & 96 & 426 & 194 \\
+    43 & 1.487 & 664 & 213 & 98 & 425 & 190 \\
+    44 & 1.487 & 667 & 213 & 94 & 425 & 191 \\
     \bottomrule
   \end{tabular}
-  \caption{Tamanho das partições por semente: número de amostras e de alunos distintos.}
+  \caption{Número de gravações e de alunos distintos nas partições de treino, validação e teste de cada semente.}
   \label{tab:splits}
 \end{table}
 
@@ -111,7 +104,7 @@ O desempenho dos modelos foi medido com métricas que levam em conta a natureza 
 
 As classes são desbalanceadas, com os extremos e os níveis intermediários pouco representados. Por isso, além da acurácia, usamos o macro-F1 e a precisão e o recall médios por classe, que dão o mesmo peso a cada nível e evitam que um modelo pareça bom só por acertar as classes majoritárias. Também reportamos F1 e recall por nível, para ver em que pontos da escala os modelos falham. Os resultados são média e desvio padrão de três seeds. Nas comparações entre modelos, estimam-se intervalos de confiança de 95\% com \textit{bootstrap} pareado, o que respeita a dependência entre as gravações de uma mesma criança.
 
-\subsection{Modelos e Treinamento}
+\subsection{Modelos e Treinamento}\label{sec:modelos}
 Neste trabalho, foram selecionados o Whisper \cite{pmlr-v202-radford23a} e o Wav2Vec 2.0 \cite{NEURIPS2020_92d1e1eb} como modelos. Ambos possuem um amplo uso na literatura e apresentam bons resultados em tarefas de \textit{Audio Understanding} \cite{NEURIPS2020_92d1e1eb, pmlr-v202-radford23a} e \textit{Oral Reading Fluency} \cite{vaidya2024deep, henkel2025supporting}. Entretanto, buscaram-se versões desses modelos adaptadas ao português brasileiro, haja vista que trabalhos anteriores demonstram que ajustar modelos multilíngues a um idioma-alvo melhora o desempenho em tarefas subsequentes nesse idioma \cite{conneau2021unsupervised, gris2022brazilian}.
 
 Para o Wav2Vec 2.0, foi utilizado um modelo obtido a partir do XLSR-53 \cite{conneau2021unsupervised} e disponibilizado por \cite{candidojunior2023coraa}. O XLSR-53 segue a configuração \textit{Large} do Wav2Vec 2.0, com 24 blocos \textit{Transformer} e cerca de 300 milhões de parâmetros, e foi pré-treinado de forma auto-supervisionada em cerca de 56 mil horas de áudio de 53 idiomas, incluindo o português. \cite{candidojunior2023coraa} realizaram o ajuste fino supervisionado desse modelo para reconhecimento de fala no \textit{CORAA ASR}, um corpus de português brasileiro com 290,77 horas de áudio. Seguindo o procedimento padrão do Wav2Vec 2.0, o ajuste fino utiliza a função de perda CTC (\textit{Connectionist Temporal Classification}) sobre caracteres \cite{NEURIPS2020_92d1e1eb}. Neste trabalho, a camada de saída CTC é descartada e apenas o codificador é aproveitado para a avaliação do nível de leitura.
@@ -132,11 +125,74 @@ A estratégia de adaptação progressiva combina duas abordagens descritas na li
 Foram comparadas duas configurações, que diferem apenas no codificador acústico (Whisper ou XLSR-53); em ambas, a classificação utiliza exclusivamente o áudio, sem informação do texto de referência. Cada estágio foi treinado com o otimizador AdamW, com \textit{weight decay} de 0,01, \textit{batch} efetivo de 16 exemplos (2 exemplos por passo e 8 passos de acumulação de gradiente), precisão mista (fp16) e limitação da norma do gradiente em 1,0. O otimizador e o agendador da taxa de aprendizado foram reinicializados no início de cada estágio. O agendador aplicou um aquecimento linear de 9 passos, correspondente a 10\% de uma época de 93 atualizações, seguido de decaimento linear até zero. As taxas de aprendizado de pico foram de $10^{-3}$ no estágio A (5 épocas), $2 \times 10^{-4}$ no estágio B (5 épocas) e $10^{-4}$ no estágio C (3 épocas), totalizando 13 épocas e 1.209 atualizações. Para compensar o desbalanceamento entre os níveis, a função de perda foi ponderada pelo inverso da frequência de cada nível no conjunto de treino. Ao fim de cada época, o modelo foi avaliado no conjunto de validação, e o \textit{checkpoint} com o maior QWK de validação entre todas as épocas dos três estágios foi selecionado para a avaliação no conjunto de teste. Cada configuração foi treinada uma vez para cada uma das três partições descritas na Seção~\ref{sec:dados}.
 
 \section{Resultados}
-Lorem ipsum
-\subsection{XLS-R}
-Lorem ipsum
-\subsection{Whisper}
-Lorem ipsum
+% TEMPLATE: parágrafo de abertura. Apresenta a tabela geral, que as três subseções comentam.
+% Não interpretar aqui; só dizer o que a tabela mostra e como ler os números.
+A Tabela~\ref{tab:resultados-gerais} resume o desempenho dos dois codificadores no conjunto de teste, com média e desvio padrão entre as três sementes, ao lado de um classificador de referência que sempre prevê o nível mais frequente no conjunto de treino. Os valores correspondem ao \textit{checkpoint} selecionado pelo maior QWK de validação, conforme descrito na Seção~\ref{sec:modelos}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    Modelo & QWK $\uparrow$ & MAE $\downarrow$ & Acur. adj. $\uparrow$ & Acurácia $\uparrow$ & F1-macro $\uparrow$ \\
+    \midrule
+    Classe majoritária & 0,000 & 1,647 & 0,600 & 0,275 & 0,072 \\
+    Distil-Whisper large-v3 & \textbf{0,814} $\pm$ 0,009 & \textbf{0,627} $\pm$ 0,056 & \textbf{0,912} $\pm$ 0,001 & \textbf{0,546} $\pm$ 0,063 & \textbf{0,489} $\pm$ 0,046 \\
+    XLSR-53 Large & 0,772 $\pm$ 0,014 & 0,705 $\pm$ 0,018 & 0,881 $\pm$ 0,007 & 0,523 $\pm$ 0,020 & 0,471 $\pm$ 0,028 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Desempenho no conjunto de teste (média $\pm$ desvio padrão entre as três sementes).}
+  \label{tab:resultados-gerais}
+\end{table}
+
+\subsection{QP1: Viabilidade da avaliação ordinal a partir do áudio}
+% TEMPLATE QP1. Trata a ABORDAGEM como um todo: os dois codificadores juntos, comparados com referências externas.
+% NÃO dizer aqui qual codificador é melhor (isso é da QP2).
+% Estrutura: (1) resposta com número na primeira frase; (2) comparação com a referência;
+% (3) natureza dos erros (matriz de confusão: perto da diagonal?); (4) efeito do desbalanceamento; (5) frase de fechamento.
+Ambos os codificadores superaram com folga o classificador de referência, com QWK entre [X] e [X], frente a [X] da classe majoritária (Tabela~\ref{tab:resultados-gerais}). O erro médio foi de [X] a [X] nível, e entre [X]\% e [X]\% das previsões acertaram o nível ou erraram por no máximo um. % Se houver avaliações de mais de um especialista para os mesmos áudios, comparar aqui com a concordância entre eles (QWK humano-humano).
+
+As matrizes de confusão (Figura~[X]) mostram que a maior parte dos erros ocorre entre níveis vizinhos, concentrando-se em [níveis X e Y], e que erros entre níveis distantes por dois ou mais níveis foram raros ([X]\% das previsões). O desempenho foi menor nos níveis [extremos/intermediários], que são os menos representados no conjunto de dados (Figura~\ref{fig:samples-per-level}), o que se reflete na diferença entre a acurácia ([X]\%) e o F1-macro ([X]).
+
+Em resposta à QP1, a avaliação ordinal do nível de fluência de leitura a partir do áudio, sem transcrições, mostrou-se viável: os \textit{speech encoders} adaptados ao português brasileiro alcançaram [concordância elevada/moderada] com os especialistas, e a maior parte dos erros ficou restrita a níveis adjacentes.
+
+\subsection{QP2: Influência do codificador}
+% TEMPLATE QP2. Compara os dois codificadores: o quanto, com que confiança, onde e a que custo.
+% Estrutura: (1) diferença com IC 95% do bootstrap pareado por criança (ver reminders/rmd2.md);
+% (2) desempenho por nível; (3) consistência entre sementes; (4) custo computacional; (5) frase de fechamento.
+O [XLSR-53/Whisper] obteve QWK [X] pontos superior ao do [Whisper/XLSR-53] (Tabela~\ref{tab:resultados-gerais}). Para verificar se essa diferença decorre da composição do conjunto de teste, foi aplicado um \textit{bootstrap} pareado por criança, com [2.000] reamostragens: a diferença estimada foi de [X], com intervalo de confiança de 95\% de [[X]; [X]]. % Se o IC não incluir o zero: "o intervalo não inclui o zero, o que indica uma vantagem consistente". Se incluir: "o intervalo inclui o zero, de modo que não é possível afirmar que um codificador supera o outro".
+
+A diferença não foi uniforme entre os níveis (Figura~[X]): o [codificador A] apresentou melhor desempenho nos níveis [X], enquanto o [codificador B] se destacou nos níveis [X]. % Opcional: algum dos dois tende a superestimar ou subestimar o nível?
+O [codificador] também foi mais estável entre as sementes, com desvio padrão de [X] no QWK, contra [X] do [outro]. Em termos de custo, o codificador do Whisper tem [X] milhões de parâmetros e o do XLSR-53 tem [X] milhões, com tempo médio de inferência de [X] s e [X] s por gravação, respectivamente.
+
+Em resposta à QP2, o codificador utilizado [influenciou de forma significativa/não influenciou de forma significativa] o desempenho: [síntese em uma frase, incluindo o custo se for relevante para uso nas redes de ensino].
+
+\subsection{QP3: Efeito da adaptação progressiva com LoRA}
+% TEMPLATE QP3. Compara os estágios A (só a camada de classificação), B (LoRA nas 4 camadas superiores) e C (8 camadas, após incorporar os adaptadores de B).
+% O resultado pode ser misto: escrever como resposta a uma pergunta, não como prova de superioridade do método.
+% Estrutura: (1) tabela por estágio; (2) tendência em cada codificador; (3) ressalva sobre a comparação que falta; (4) frase de fechamento.
+A Tabela~\ref{tab:estagios} apresenta o desempenho de validação ao fim de cada estágio de adaptação.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Codificador & Estágio A & Estágio B & Estágio C \\
+    \midrule
+    Whisper & [X] $\pm$ [X] & [X] $\pm$ [X] & [X] $\pm$ [X] \\
+    XLSR-53 & [X] $\pm$ [X] & [X] $\pm$ [X] & [X] $\pm$ [X] \\
+    \bottomrule
+  \end{tabular}
+  \caption{QWK de validação ao fim de cada estágio de adaptação (média $\pm$ desvio padrão entre as três sementes).}
+  \label{tab:estagios}
+\end{table}
+
+No XLSR-53, a ampliação da adaptação trouxe ganhos sucessivos: o QWK passou de [X] no estágio A para [X] no estágio B e [X] no estágio C. No Whisper, por outro lado, os estágios B e C acrescentaram pouco em relação ao estágio A ([X] \textit{versus} [X]), e o melhor \textit{checkpoint} foi selecionado no estágio [X] em [X] das três sementes. % Hipótese para a Discussão, não aqui: as representações do codificador do Whisper já seriam adequadas à tarefa sem adaptação?
+Cabe ressaltar que esses resultados indicam o efeito da profundidade da adaptação, mas não isolam o efeito da progressão em si, uma vez que não foi avaliada a aplicação de LoRA às 8 camadas superiores desde o início do treinamento.
+
+Em resposta à QP3, a adaptação progressiva com LoRA [melhorou o desempenho do XLSR-53, mas teve efeito limitado no Whisper], o que sugere que o benefício de adaptar camadas mais profundas depende do codificador utilizado.
+
 \section{Discussão}
 Lorem ipsum
 \section{Conclusão}
