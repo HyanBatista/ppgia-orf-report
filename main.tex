@@ -212,32 +212,51 @@ Cabe ressaltar que esses resultados indicam o efeito da profundidade da adaptaç
 Em conjunto, esses resultados indicam que, nas condições avaliadas, a adaptação progressiva com LoRA não trouxe ganhos expressivos em relação ao treinamento apenas da camada de classificação, em nenhum dos codificadores.
 
 \section{Discussão}
-% LEMBRETE (QP2): discutir por que o Distil-Whisper large-v3 supera o XLSR-53 Large.
-% Hipóteses possíveis: (1) o tamanho do codificador do Whisper (32 camadas, d = 1.280, contra 24 camadas, d = 1.024)
-% e o volume de dados do seu pré-treino; (2) a adaptação ao português com fala espontânea (NURC-SP e MuPe).
-% Por serem interpretações, ficam aqui e não na seção de Resultados.
-%
-% LEMBRETE (QP3): a adaptação progressiva com LoRA não trouxe ganhos expressivos sobre o estágio A
-% (só a camada de classificação) em nenhum dos codificadores; as diferenças entre estágios ficaram
-% abaixo do desvio entre sementes (Tabela de estágios). Apresentar como hipótese, NÃO como "potencial demonstrado".
-% Duas explicações compatíveis com o resultado:
-%   (1) as representações dos codificadores, já adaptados ao português com fala espontânea,
-%       podem já ser adequadas à tarefa (adaptar traz pouco benefício adicional);
-%   (2) com cerca de 32 h de dados, os estágios de adaptação tiveram poucas atualizações
-%       (B: 5 épocas, cerca de 465; C: 3 épocas, cerca de 280), o que pode ter limitado o efeito dos adaptadores.
-% Cuidado: poucos dados funcionam nos dois sentidos. Com dados escassos, adaptar partes maiores do modelo
-% tende a ser menos vantajoso \cite{rolland2024introduction}. Os dados atuais não distinguem (1) de (2).
-% Implicação prática possível: treinar só a camada de classificação seria suficiente e mais barato.
-% Sugestão de texto:
-%   A adaptação progressiva com LoRA não trouxe ganhos expressivos em relação ao treinamento apenas da camada
-%   de classificação. Duas explicações são compatíveis com esse resultado. Por um lado, as representações dos
-%   codificadores, previamente adaptados ao português brasileiro com fala espontânea, podem já ser adequadas à
-%   tarefa, de modo que adaptá-los traga pouco benefício adicional. Por outro, o volume de dados disponível, de
-%   cerca de 32 horas, resultou em poucas atualizações nos estágios de adaptação, o que pode ter limitado o efeito
-%   dos adaptadores. Como o ajuste de partes mais amplas do modelo tende a ser menos vantajoso quando os dados são
-%   escassos \cite{rolland2024introduction}, avaliar a estratégia em conjuntos maiores de fala infantil é
-%   necessário para distinguir essas hipóteses.
+% TEMPLATE DA DISCUSSÃO. A seção de Resultados descreve; aqui se interpreta.
+% Regras: (a) não repetir tabelas, só citar os números essenciais; (b) cada interpretação apoiada em
+% resultado ou literatura; (c) hipóteses apresentadas como hipóteses ("pode", "sugere", "é compatível com");
+% (d) terminar com implicações e limitações. Os [X] e [opções] são para preencher.
 
+% (1) SÍNTESE: um parágrafo curto que retoma as três QPs em uma frase cada, sem números novos.
+Os resultados indicam que \textit{speech encoders} pré-treinados e adaptados ao português brasileiro permitem avaliar ordinalmente o nível de fluência de leitura de crianças diretamente a partir do áudio, com concordância substancial com os especialistas. O codificador do Distil-Whisper large-v3 apresentou vantagem modesta, mas consistente, sobre o do XLSR-53 Large, e a adaptação progressiva com LoRA não trouxe ganhos expressivos em relação ao treinamento apenas da camada de classificação. A seguir, discutem-se possíveis explicações para esses resultados, suas implicações e as limitações do estudo.
+
+% (2) QP1 - NATUREZA DOS ERROS. Interpretar o padrão da matriz de confusão, não repeti-lo.
+% Pontos: erros concentrados em níveis vizinhos são esperados numa escala ordinal, em que as fronteiras entre
+% níveis adjacentes são menos nítidas; dificuldade em Palavras (nível intermediário, pouco representado,
+% entre Sílabas e Frase); subestimação de Sem fluência como Frase, possivelmente ligada à prosódia, que distingue
+% ler frases inteiras de ler com fluência.
+% Comparação com a literatura: Vaidya et al. e Proença et al. relatam correlação com notas contínuas; as métricas
+% não são diretamente comparáveis ao QWK. Dizer isso explicitamente.
+A concentração dos erros em níveis vizinhos é compatível com a natureza ordinal da escala, na qual as fronteiras entre níveis adjacentes são menos nítidas do que entre níveis distantes. A maior dificuldade observada no nível \textit{Palavras}, cujas previsões se dividiram entre \textit{Sílabas} e \textit{Frase}, pode refletir tanto sua menor representação no conjunto de dados quanto sua posição intermediária entre dois níveis com características acústicas próximas. Já a tendência de classificar leituras \textit{Sem fluência} como \textit{Frase} sugere que a distinção entre esses níveis depende de aspectos prosódicos que os codificadores capturam apenas parcialmente / outra hipótese. Em relação a trabalhos anteriores, a comparação direta é limitada, pois \cite{vaidya2024deep} e \cite{proencca2017automatic} avaliam seus modelos por correlação com notas contínuas, e não por medidas de concordância ordinal.
+
+% (3) QP2 - POR QUE O WHISPER VENCE. Hipóteses, não conclusões.
+% (1) tamanho do codificador do Whisper (32 camadas, d = 1.280, contra 24 camadas, d = 1.024) e volume de dados
+% do seu pré-treino; (2) adaptação ao português com fala espontânea (NURC-SP e MuPe).
+% Cuidado com (2): o CORAA, usado no XLSR-53, também é majoritariamente de fala espontânea (pelo menos 65%),
+% então a diferença entre as bases de adaptação pode ser menor do que parece.
+% Lembrar que a vantagem foi modesta e não se confirmou no F1-macro.
+A vantagem do Distil-Whisper large-v3 pode estar associada ao maior tamanho de seu codificador e ao maior volume de dados de seu pré-treinamento ou à adaptação ao português com fala espontânea. Essas hipóteses, contudo, não podem ser separadas com os experimentos realizados. Além disso, a vantagem foi modesta e não se confirmou no F1-macro, o que indica que, para esta tarefa, a escolha do codificador tem efeito secundário em relação à abordagem como um todo.
+
+% (4) QP3 - POR QUE A ADAPTAÇÃO NÃO AJUDOU. Apresentar como hipótese, NÃO como "potencial demonstrado".
+% Duas explicações compatíveis: (1) representações já adequadas; (2) poucos dados e poucas atualizações
+% (cerca de 32 h; B: 5 épocas, cerca de 465 atualizações; C: 3 épocas, cerca de 280).
+% Poucos dados funcionam nos dois sentidos (Rolland & Abad): os dados atuais não distinguem (1) de (2).
+A adaptação progressiva com LoRA não trouxe ganhos expressivos em relação ao treinamento apenas da camada de classificação. Duas explicações são compatíveis com esse resultado. Por um lado, as representações dos codificadores, previamente adaptados ao português brasileiro com fala espontânea, podem já ser adequadas à tarefa, de modo que adaptá-los traga pouco benefício adicional. Por outro, o volume de dados disponível, de cerca de 32 horas, resultou em poucas atualizações nos estágios de adaptação, o que pode ter limitado o efeito dos adaptadores. Como o ajuste de partes mais amplas do modelo tende a ser menos vantajoso quando os dados são escassos \cite{rolland2024introduction}, avaliar a estratégia em conjuntos maiores de fala infantil é necessário para distinguir essas hipóteses.
+
+% (5) IMPLICAÇÕES PRÁTICAS. Ligar de volta à motivação da introdução (custo da avaliação manual, atraso nas intervenções).
+% Enquadramento: em Learning Analytics, a ferramenta é sempre de apoio ao professor, nunca de substituição.
+% Não comparar com "substituir a avaliação humana"; usar os resultados para dizer QUE TIPO de apoio é possível.
+% Pontos: com cerca de 90% das previsões a no máximo um nível, o modelo pode apoiar acompanhamento frequente e
+% sinalizar alunos; a acurácia exata (cerca de 53%) justifica manter a decisão com o professor; treinar só a
+% camada de classificação é mais barato; dispensar a transcrição simplifica o uso em escala.
+Do ponto de vista prático, os resultados indicam que o modelo permite um acompanhamento mais frequente da fluência entre as avaliações formais, sinalizando alunos que possivelmente precisem de atenção. A identificação do nível exato em pouco mais da metade dos casos reforça a importância dessa validação humana. O fato de o treinamento apenas da camada de classificação ter alcançado desempenho equivalente ao das variantes adaptadas também reduz o custo computacional de treinar novos modelos.
+
+% (6) LIMITAÇÕES. Uma frase por limitação; dizer o que cada uma impede de concluir.
+% Candidatas: dados de uma única fonte (Herby), não públicos; ausência de concordância entre especialistas como
+% referência [confirmar se há dupla anotação]; apenas três sementes; ausência de comparação com LoRA nas 8 camadas
+% desde o início e com ajuste fino completo; ausência de comparação com um sistema baseado em transcrição nos mesmos
+% dados; desbalanceamento entre os níveis.
+Este estudo apresenta limitações. Os dados provêm de uma única fonte e não são públicos, o que restringe a reprodutibilidade e a generalização para outros contextos escolares. As estimativas de variação baseiam-se em apenas três sementes. A adaptação progressiva não foi comparada com a aplicação de LoRA a todas as camadas desde o início nem com o ajuste fino completo, e a abordagem não foi comparada com um sistema baseado em transcrição nos mesmos dados. Por fim, o desbalanceamento entre os níveis limita o desempenho nos níveis intermediários.
 
 \section{Conclusão}
 % LEMBRETE (trabalhos futuros): avaliar a adaptação progressiva com LoRA em conjuntos maiores de fala infantil
